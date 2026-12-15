@@ -9,8 +9,10 @@ import {
   papers,
   ports,
   RESUME_URL,
+  shipHints,
   ships,
 } from '../content';
+import { replayClass } from './Fidgets';
 
 export function Header() {
   const [open, setOpen] = useState(false);
@@ -48,6 +50,8 @@ export function Header() {
 }
 
 export function Hero() {
+  const [pokes, setPokes] = useState(0);
+  const replay = replayClass(pokes);
   return (
     <section className="hero wrap" id="top">
       <div className="hero-text">
@@ -61,10 +65,13 @@ export function Hero() {
           Fire at any square to start.
         </p>
       </div>
-      <svg className="hero-ship" viewBox="0 0 340 250" role="img" aria-label="Cartoon ship flying a GT flag on choppy water">
+      <div className="hero-art">
+        <button type="button" className="ship-poke" aria-label="Poke the ship" onClick={() => setPokes((n) => n + 1)}>
+      <svg className="hero-ship" viewBox="0 0 340 250" aria-hidden="true">
         <circle cx="284" cy="46" r="26" fill="#F4C97A" stroke="#13225A" strokeWidth="3" />
         <path d="M30 40 q10 -8 20 0 q10 -8 20 0" fill="none" stroke="#13225A" strokeWidth="3" strokeLinecap="round" />
         <path d="M210 22 q7 -6 14 0 q7 -6 14 0" fill="none" stroke="#13225A" strokeWidth="2.5" strokeLinecap="round" />
+        <g className={`tip ${replay}`}>
         <g className="bob">
           <line x1="150" y1="30" x2="150" y2="118" stroke="#13225A" strokeWidth="5" strokeLinecap="round" />
           <path d="M153 36 l46 16 l-46 16 z" fill="#FF5A4E" stroke="#13225A" strokeWidth="3" strokeLinejoin="round" />
@@ -92,6 +99,15 @@ export function Hero() {
             S.S. CODECANVAS
           </text>
         </g>
+        </g>
+        <g className={`splash ${replay}`} fill="#FFFFFF" stroke="#13225A" strokeWidth="2.5">
+          <circle cx="40" cy="190" r="7" />
+          <circle cx="22" cy="170" r="5" />
+          <circle cx="300" cy="188" r="7" />
+          <circle cx="320" cy="168" r="5" />
+          <circle cx="58" cy="166" r="4" />
+          <circle cx="284" cy="162" r="4" />
+        </g>
         <path
           d="M0 206 q22 -14 44 0 t44 0 t44 0 t44 0 t44 0 t44 0 t44 0 t44 0 v44 H0 z"
           fill="#36C5B7"
@@ -101,6 +117,11 @@ export function Hero() {
         />
         <path d="M18 230 q14 -9 28 0 M120 236 q14 -9 28 0 M230 228 q14 -9 28 0" fill="none" stroke="#FFFFFF" strokeWidth="3" strokeLinecap="round" />
       </svg>
+        </button>
+        <span className="ship-hint mono" aria-live="polite">
+          {shipHints[Math.min(pokes, shipHints.length - 1)]}
+        </span>
+      </div>
     </section>
   );
 }

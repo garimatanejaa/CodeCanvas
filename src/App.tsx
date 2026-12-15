@@ -1,3 +1,4 @@
+import { ShoreLeave } from './components/Fidgets';
 import { Game } from './components/Game';
 import { About, Footer, Header, Hero, Journey, ProjectList, Research, Treasure } from './components/Sections';
 
@@ -18,6 +19,7 @@ export function App() {
         <Treasure />
         <Research />
         <ProjectList />
+        <ShoreLeave />
       </main>
       <Footer />
     </>

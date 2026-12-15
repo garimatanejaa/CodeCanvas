@@ -209,3 +209,23 @@ export const cargo: { name: string; kind: 'lang' | 'web' | 'tool' }[] = [
 
 export const offTheWater =
   'always reading something, planning the next trip, out with friends or in bed with a movie, and usually making some small tool.';
+
+export const shipHints = [
+  'poke the ship',
+  'hey!',
+  'ok, that tickles',
+  'she floats, I promise',
+  'man overboard? no, all good',
+  'stop rocking the boat',
+];
+
+export const bottleNotes = [
+  'Ahoy. This bottle mostly exists to make you click it.',
+  'If found, please return to Garima. Reward: one table tennis match.',
+  'Hot tip: B2 is a great square. Or it is not. I am a bottle.',
+  'You clicked a bottle. Bold move. I respect that.',
+  'The message just says: bring snacks.',
+  'This bottle has been at sea since the last deploy.',
+  'Psst, the other two bottles are lying. Except about the snacks.',
+  'Still here? Go sink a ship, the fleet is waiting.',
+];

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { lifeBits, missJokes, ships } from '../content';
 import { fire, isSunk, key, loadGame, newGame, saveGame, showAll, type GameState } from '../game';
 import { Board } from './Board';
+import { SeaMoodSwitch } from './Fidgets';
 import { ShipArt } from './ShipArt';
 
 function message(state: GameState) {
@@ -64,6 +65,7 @@ export function Game() {
           <span className="score-chip is-navy">
             bits of me <b>{foundCount}/{lifeBits.length}</b>
           </span>
+          <SeaMoodSwitch />
         </div>
         <div className="game-buttons">
           <button type="button" className="btn" onClick={() => setState(newGame())}>

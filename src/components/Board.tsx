@@ -43,6 +43,7 @@ export function Board({ fired, onFire }: Props) {
         ))}
       </div>
       <div className="sea" role="group" aria-label="Sea battle board, 10 by 10. Use the arrow keys to move and Enter to fire.">
+        <div className="sea-waves" aria-hidden="true" />
         <div className="sea-cells">
           {Array.from({ length: SIZE * SIZE }, (_, i) => {
             const r = Math.floor(i / SIZE);
