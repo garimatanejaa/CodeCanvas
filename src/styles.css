@@ -116,6 +116,7 @@ a:hover {
 
 .titlebar {
   grid-column: 1 / -1;
+  height: var(--titlebar-h);
   display: grid;
   grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
   align-items: center;
