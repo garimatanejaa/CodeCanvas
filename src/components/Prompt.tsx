@@ -3,11 +3,11 @@ import { runCommand } from '../commands';
 import type { SectionId } from '../sections';
 
 interface Props {
-  path: string;
   onGo: (s: SectionId) => void;
+  hint: string;
 }
 
-export function Prompt({ path, onGo }: Props) {
+export function Prompt({ onGo, hint }: Props) {
   const [value, setValue] = useState('');
   const [out, setOut] = useState<string[]>([]);
   const [history, setHistory] = useState<string[]>([]);
@@ -23,10 +23,10 @@ export function Prompt({ path, onGo }: Props) {
       setOut([]);
       onGo(r.section);
     } else if (r.kind === 'open') {
-      setOut([`opening ${r.label}…`]);
+      setOut([`› ${input}`, `opening ${r.label} in a new tab`]);
       window.open(r.url, '_blank', 'noopener');
     } else if (r.kind === 'print') {
-      setOut([`❯ ${input}`, ...r.lines]);
+      setOut([`› ${input}`, ...r.lines]);
     } else if (r.kind === 'clear') {
       setOut([]);
     }
@@ -40,16 +40,15 @@ export function Prompt({ path, onGo }: Props) {
         </pre>
       )}
       <form
-        className="prompt-line"
+        className="prompt-box"
         onSubmit={(e) => {
           e.preventDefault();
           submit();
         }}
       >
-        <label htmlFor="cmd" className="prompt-label">
-          <span className="ok">garima</span>
-          <span className="dim">@codecanvas</span> <span className="path">{path}</span>{' '}
-          <span className="prompt-sym">❯</span>
+        <label htmlFor="cmd" className="prompt-caret">
+          <span aria-hidden="true">›</span>
+          <span className="visually-hidden">Type a command</span>
         </label>
         <input
           id="cmd"
@@ -58,7 +57,7 @@ export function Prompt({ path, onGo }: Props) {
           autoComplete="off"
           autoCapitalize="off"
           spellCheck={false}
-          placeholder="type help"
+          placeholder="cd projects"
           onChange={(e) => setValue(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === 'ArrowUp' && history.length) {
@@ -75,6 +74,12 @@ export function Prompt({ path, onGo }: Props) {
           }}
         />
       </form>
+      <p className="prompt-hints">
+        <span>
+          <kbd>help</kbd> for commands
+        </span>
+        <span>{hint}</span>
+      </p>
     </div>
   );
 }

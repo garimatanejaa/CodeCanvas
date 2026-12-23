@@ -13,32 +13,46 @@ import {
 } from '../content';
 import type { SectionId } from '../sections';
 
-function Cmd({ children }: { children: ReactNode }) {
+function Tool({ name, arg, note, children }: { name: string; arg: string; note?: string; children: ReactNode }) {
   return (
-    <p className="cmd">
-      <span className="prompt-sym" aria-hidden="true">
-        ❯
-      </span>{' '}
-      {children}
-    </p>
+    <section className="tool">
+      <p className="tool-head">
+        <span className="tool-dot" aria-hidden="true" />
+        <b>{name}</b>
+        <span className="dim">(</span>
+        {arg}
+        <span className="dim">)</span>
+      </p>
+      <div className="tool-out">
+        <span className="elbow" aria-hidden="true">
+          ⎿
+        </span>
+        <div className="tool-body">
+          {note && <p className="note">{note}</p>}
+          {children}
+        </div>
+      </div>
+    </section>
   );
 }
 
 function Whoami() {
   return (
     <>
-      <Cmd>whoami</Cmd>
-      <h1 className="out-title">{intro.name.toLowerCase()}</h1>
-      <p className="out dim">
-        {intro.role.toLowerCase()} · {intro.line}
-      </p>
-      <Cmd>cat about.md</Cmd>
-      {about.paragraphs.map((p) => (
-        <p className="out" key={p}>
-          {p}
+      <header className="hello">
+        <h1>{intro.name}</h1>
+        <p>
+          {intro.role} · {intro.line}
         </p>
-      ))}
-      <Cmd>cat profile.toml</Cmd>
+      </header>
+      <Tool name="Read" arg="about.md" note={`${about.paragraphs.length} paragraphs`}>
+        {about.paragraphs.map((p) => (
+          <p className="out" key={p}>
+            {p}
+          </p>
+        ))}
+      </Tool>
+      <Tool name="Read" arg="profile.toml">
       <dl className="toml">
         {about.manifest.map(([k, v]) => (
           <div key={k}>
@@ -49,6 +63,7 @@ function Whoami() {
           </div>
         ))}
       </dl>
+      </Tool>
     </>
   );
 }
@@ -56,7 +71,7 @@ function Whoami() {
 function Projects() {
   return (
     <>
-      <Cmd>ls -l ~/projects</Cmd>
+      <Tool name="Bash" arg="ls ~/projects" note={`${projects.length} projects`}>
       <ul className="rows">
         {projects.map((p) => (
           <li key={p.id} className="row">
@@ -73,6 +88,7 @@ function Projects() {
           </li>
         ))}
       </ul>
+      </Tool>
     </>
   );
 }
@@ -81,7 +97,7 @@ function Experience() {
   const list = [...experience].reverse();
   return (
     <>
-      <Cmd>git log --graph career</Cmd>
+      <Tool name="Bash" arg="git log --graph career" note={`${experience.length} commits`}>
       <ol className="log">
         {list.map((r) => (
           <li key={r.place} className={r.now ? 'log-item is-head' : 'log-item'}>
@@ -97,6 +113,7 @@ function Experience() {
           </li>
         ))}
       </ol>
+      </Tool>
     </>
   );
 }
@@ -104,7 +121,7 @@ function Experience() {
 function Achievements() {
   return (
     <>
-      <Cmd>cat achievements.log</Cmd>
+      <Tool name="Read" arg="achievements.log" note={`${achievements.length} entries`}>
       <ul className="rows">
         {achievements.map((a) => (
           <li key={a.title} className="row">
@@ -118,6 +135,7 @@ function Achievements() {
         ))}
       </ul>
       <p className="out dim">Also: {alsoReceived}</p>
+      </Tool>
     </>
   );
 }
@@ -125,7 +143,7 @@ function Achievements() {
 function Research() {
   return (
     <>
-      <Cmd>ls ~/papers</Cmd>
+      <Tool name="Read" arg="~/papers" note={`${papers.length} papers`}>
       <ul className="rows">
         {papers.map((p) => (
           <li key={p.title} className="row">
@@ -140,6 +158,7 @@ function Research() {
           </li>
         ))}
       </ul>
+      </Tool>
     </>
   );
 }
@@ -152,7 +171,7 @@ function Stack() {
   ];
   return (
     <>
-      <Cmd>cat stack.json</Cmd>
+      <Tool name="Read" arg="stack.json">
       <pre className="json">
         {'{\n'}
         {groups.map(([label, kind], gi) => (
@@ -173,6 +192,7 @@ function Stack() {
         ))}
         {'}'}
       </pre>
+      </Tool>
     </>
   );
 }
@@ -180,7 +200,7 @@ function Stack() {
 function Resume() {
   return (
     <>
-      <Cmd>open resume.pdf</Cmd>
+      <Tool name="Bash" arg="open resume.pdf">
       <p className="out">One page: experience at Pronto and Adobe, projects, achievements and skills.</p>
       <div className="actions">
         <a className="btn is-primary" href={RESUME_URL} target="_blank" rel="noreferrer">
@@ -190,6 +210,7 @@ function Resume() {
           Download PDF
         </a>
       </div>
+      </Tool>
     </>
   );
 }
@@ -202,7 +223,7 @@ function Contact() {
   ];
   return (
     <>
-      <Cmd>cat contact</Cmd>
+      <Tool name="Read" arg="contact">
       <ul className="contact">
         {rows.map(([k, v]) => (
           <li key={k}>
@@ -212,6 +233,7 @@ function Contact() {
         ))}
       </ul>
       <p className="out dim">The fastest way to reach me is a message on LinkedIn.</p>
+      </Tool>
     </>
   );
 }

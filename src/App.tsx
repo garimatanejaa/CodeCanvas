@@ -1,9 +1,22 @@
 import { useEffect, useRef, useState } from 'react';
 import { Prompt } from './components/Prompt';
-import { BellIcon, BranchIcon, FolderIcon, SidebarIcon, TermIcon } from './components/Icons';
+import {
+  BackIcon,
+  BellIcon,
+  CloseIcon,
+  FolderIcon,
+  ForwardIcon,
+  PlusIcon,
+  SidebarIcon,
+  SplitDownIcon,
+  SplitRightIcon,
+  TermIcon,
+} from './components/Icons';
 import { SectionView } from './components/Views';
-import { activity, intro, links, RESUME_URL } from './content';
+import { activity, intro, links, projects, RESUME_URL } from './content';
 import { sectionFromHash, sections, type SectionId } from './sections';
+
+const byId = Object.fromEntries(sections.map((s) => [s.id, s])) as Record<SectionId, (typeof sections)[number]>;
 
 function useSection(): [SectionId, (s: SectionId) => void] {
   const [id, setId] = useState<SectionId>(() =>
@@ -21,17 +34,33 @@ function useSection(): [SectionId, (s: SectionId) => void] {
   return [id, go];
 }
 
+function PaneActions() {
+  return (
+    <span className="pane-actions" aria-hidden="true">
+      <PlusIcon />
+      <SplitRightIcon />
+      <SplitDownIcon />
+    </span>
+  );
+}
+
 export function App() {
   const [id, go] = useSection();
   const [seen, setSeen] = useState<Set<SectionId>>(() => new Set([id]));
+  const [tabs, setTabs] = useState<SectionId[]>(() => (id === 'whoami' ? ['whoami'] : ['whoami', id]));
   const [ring, setRing] = useState(0);
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const bodyRef = useRef<HTMLDivElement>(null);
   const first = useRef(true);
-  const current = sections.find((s) => s.id === id)!;
+  const current = byId[id];
 
   useEffect(() => {
     setSeen((x) => new Set(x).add(id));
+    setTabs((t) => {
+      if (t.includes(id)) return t;
+      const next = [...t, id];
+      return next.length > 4 ? next.slice(next.length - 4) : next;
+    });
     bodyRef.current?.scrollTo({ top: 0 });
     if (first.current) {
       first.current = false;
@@ -39,6 +68,13 @@ export function App() {
     }
     setRing((n) => n + 1);
   }, [id]);
+
+  const closeTab = (t: SectionId) => {
+    const i = tabs.indexOf(t);
+    const rest = tabs.filter((x) => x !== t);
+    setTabs(rest);
+    if (t === id && rest.length) go(rest[Math.max(0, i - 1)]);
+  };
 
   const unread = sections.filter((s) => s.count && !seen.has(s.id)).length;
 
@@ -63,13 +99,28 @@ export function App() {
           >
             <SidebarIcon />
           </button>
-          <span className="icon-btn bell" aria-label={`${unread} unread sections`} role="img">
+          <span className="icon-btn bell" role="img" aria-label={`${unread} sections not opened yet`}>
             <BellIcon />
             {unread > 0 && <b className="bell-count">{unread}</b>}
           </span>
+          <span className="icon-btn hide-phone" aria-hidden="true">
+            <PlusIcon />
+          </span>
+          <button type="button" className="icon-btn hide-phone" aria-label="Back" onClick={() => window.history.back()}>
+            <BackIcon />
+          </button>
+          <button type="button" className="icon-btn hide-phone" aria-label="Forward" onClick={() => window.history.forward()}>
+            <ForwardIcon />
+          </button>
         </div>
         <p className="titlebar-title">
-          <FolderIcon /> <span>garima@codecanvas</span> <span className="dim">{current.path}</span>
+          <FolderIcon />
+          <span>
+            <span className="spark" aria-hidden="true">
+              ✳{' '}
+            </span>
+            {current.title}
+          </span>
         </p>
       </header>
 
@@ -95,12 +146,15 @@ export function App() {
                         {badge}
                       </b>
                     )}
+                    {active && (
+                      <span className="spark" aria-hidden="true">
+                        ✳
+                      </span>
+                    )}
                     {s.title}
                   </span>
                   <span className="ws-sum">{s.summary}</span>
-                  <span className="ws-meta">
-                    <BranchIcon /> main · {s.path}
-                  </span>
+                  <span className="ws-meta">main · {s.path}</span>
                 </a>
               </li>
             );
@@ -111,26 +165,51 @@ export function App() {
       <main className="panes">
         <section id="pane-main" className={`pane pane-main ring-${ring % 2}`} data-ring={ring > 0 || undefined} aria-label={current.title}>
           <div className="tabbar">
-            <span className="tab is-active">
-              <TermIcon /> {current.title}
-              <span className="tab-dot" aria-hidden="true" />
-            </span>
+            <div className="tabs" role="tablist" aria-label="Open sections">
+              {tabs.map((t) => (
+                <span key={t} className={t === id ? 'tab is-active' : 'tab'}>
+                  <a
+                    role="tab"
+                    aria-selected={t === id}
+                    href={`#${t}`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      go(t);
+                    }}
+                  >
+                    <TermIcon /> <span className="tab-label">{t === id ? '✳ ' : '· '}{byId[t].title}</span>
+                  </a>
+                  {tabs.length > 1 && (
+                    <button type="button" className="tab-close" aria-label={`Close ${byId[t].title}`} onClick={() => closeTab(t)}>
+                      <CloseIcon />
+                    </button>
+                  )}
+                </span>
+              ))}
+            </div>
+            <PaneActions />
           </div>
           <div className="pane-body" ref={bodyRef}>
             <SectionView id={id} />
           </div>
-          <Prompt path={current.path} onGo={go} />
+          <Prompt onGo={go} hint={`${sections.length} sections · ${projects.length} projects`} />
         </section>
 
         <section className="pane pane-status" aria-label="At a glance">
           <div className="tabbar">
-            <span className="tab is-active">
-              <TermIcon /> status
-            </span>
+            <div className="tabs">
+              <span className="tab is-active">
+                <span>
+                  <TermIcon /> <span className="tab-label">~/garima</span>
+                </span>
+              </span>
+            </div>
+            <PaneActions />
           </div>
           <div className="pane-body">
-            <p className="cmd">
-              <span className="prompt-sym">❯</span> status
+            <p className="tool-head">
+              <span className="tool-dot" aria-hidden="true" />
+              <b>status</b>
             </p>
             <dl className="status">
               <div>
@@ -142,14 +221,12 @@ export function App() {
                 <dd>SDE 1 @ Pronto</dd>
               </div>
               <div>
-                <dt>building</dt>
-                <dd>{intro.building.join(', ')}</dd>
+                <dt>based</dt>
+                <dd>{intro.based}</dd>
               </div>
               <div>
-                <dt>based</dt>
-                <dd>
-                  <span className="dot-ok" aria-hidden="true" /> {intro.based}
-                </dd>
+                <dt>building</dt>
+                <dd>{intro.building.join(', ')}</dd>
               </div>
             </dl>
             <div className="actions">
@@ -168,13 +245,20 @@ export function App() {
 
         <section className="pane pane-log" aria-label="Recent activity">
           <div className="tabbar">
-            <span className="tab is-active">
-              <TermIcon /> activity.log
-            </span>
+            <div className="tabs">
+              <span className="tab is-active">
+                <span>
+                  <TermIcon /> <span className="tab-label">activity.log</span>
+                </span>
+              </span>
+            </div>
+            <PaneActions />
           </div>
           <div className="pane-body">
-            <p className="cmd">
-              <span className="prompt-sym">❯</span> tail activity.log
+            <p className="tool-head">
+              <span className="tool-dot" aria-hidden="true" />
+              <b>Bash</b>
+              <span className="dim">(</span>tail activity.log<span className="dim">)</span>
             </p>
             <ul className="activity">
               {activity.map(([when, what]) => (

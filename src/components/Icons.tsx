@@ -31,3 +31,35 @@ export const BranchIcon = () => (
     <path d="M4 5v6M12 7c0 3-8 2-8 4" />
   </svg>
 );
+export const PlusIcon = () => (
+  <svg {...p}>
+    <path d="M8 3v10M3 8h10" />
+  </svg>
+);
+export const BackIcon = () => (
+  <svg {...p}>
+    <path d="M10 3L5 8l5 5" />
+  </svg>
+);
+export const ForwardIcon = () => (
+  <svg {...p}>
+    <path d="M6 3l5 5-5 5" />
+  </svg>
+);
+export const SplitRightIcon = () => (
+  <svg {...p} width={14} height={14}>
+    <rect x="1.5" y="2.5" width="13" height="11" rx="1.5" />
+    <path d="M8 2.5v11" />
+  </svg>
+);
+export const SplitDownIcon = () => (
+  <svg {...p} width={14} height={14}>
+    <rect x="1.5" y="2.5" width="13" height="11" rx="1.5" />
+    <path d="M1.5 8h13" />
+  </svg>
+);
+export const CloseIcon = () => (
+  <svg {...p} width={11} height={11} strokeWidth={1.6}>
+    <path d="M3.5 3.5l9 9M12.5 3.5l-9 9" />
+  </svg>
+);
